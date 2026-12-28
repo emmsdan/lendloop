@@ -1,0 +1,45 @@
+name: lendloop
+
+x-n8n: &n8n
+  image: docker.n8n.io/n8nio/n8n:2.50.20
+  environment: &n8n-env
+    N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?copy .env.example to .env first}
+    N8N_DIAGNOSTICS_ENABLED: "false"
+    N8N_SECURE_COOKIE: "false" # plain http on localhost only
+    GENERIC_TIMEZONE: UTC
+    # Failed runs are kept for a week to debug, then deleted.
+    EXECUTIONS_DATA_PRUNE: "true"
+    EXECUTIONS_DATA_MAX_AGE: "168"
+  volumes:
+    - n8n-data:/home/node/.n8n
+
+services:
+  # Catches every email, so nothing leaves your machine. http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports: ["127.0.0.1:8025:8025"]
+
+  # Runs once: loads credentials from .env and publishes the workflows.
+  n8n-setup:
+    <<: *n8n
+    entrypoint: ["sh", "/setup/setup.sh"]
+    environment:
+      <<: *n8n-env
+      CONVEX_TO_N8N_SECRET: ${CONVEX_TO_N8N_SECRET:?copy .env.example to .env first}
+      N8N_TO_CONVEX_SECRET: ${N8N_TO_CONVEX_SECRET:?copy .env.example to .env first}
+    volumes:
+      - n8n-data:/home/node/.n8n
+      - ./setup.sh:/setup/setup.sh:ro
+      - ./workflows:/setup/workflows:ro
+
+  n8n:
+    <<: *n8n
+    depends_on:
+      n8n-setup: { condition: service_completed_successfully }
+      mailpit: { condition: service_started }
+    ports: ["127.0.0.1:5678:5678"]
+    extra_hosts: ["host.docker.internal:host-gateway"] # needed on Linux
+    restart: unless-stopped
+
+volumes:
+  n8n-data:

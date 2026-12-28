@@ -1,0 +1,114 @@
+{
+  "id": "lendloopErrors01",
+  "name": "LendLoop automation errors",
+  "active": false,
+  "nodes": [
+    {
+      "id": "decbde9b-8845-5522-91dc-639ca2444081",
+      "name": "When a workflow fails",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "8b1c76a9-1518-56b1-9614-712e69917e62",
+      "name": "Write alert",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e1",
+              "name": "to",
+              "value": "ops@lendloop.test",
+              "type": "string"
+            },
+            {
+              "id": "e2",
+              "name": "subject",
+              "value": "=Workflow failed: {{ $json.workflow.name }}",
+              "type": "string"
+            },
+            {
+              "id": "e3",
+              "name": "text",
+              "value": "=Node: {{ $json.execution?.lastNodeExecuted ?? 'trigger' }}\nError: {{ ($json.execution?.error ?? $json.trigger?.error)?.message }}\nExecution: {{ $json.execution?.id ?? 'none' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "bd0b6308-d2d8-5867-812d-d68916c39a63",
+      "name": "Alert the operator",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "fromEmail": "LendLoop <notifications@lendloop.test>",
+        "toEmail": "={{ $json.to }}",
+        "subject": "={{ $json.subject }}",
+        "emailFormat": "text",
+        "text": "={{ $json.text }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "smtp": {
+          "id": "lendloopSmtp0001",
+          "name": "LendLoop: SMTP"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 2000
+    }
+  ],
+  "connections": {
+    "When a workflow fails": {
+      "main": [
+        [
+          {
+            "node": "Write alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write alert": {
+      "main": [
+        [
+          {
+            "node": "Alert the operator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "all",
+    "saveManualExecutions": false,
+    "timezone": "UTC"
+  },
+  "pinData": {}
+}

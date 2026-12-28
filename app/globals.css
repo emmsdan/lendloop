@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f7f6f2;
+  --color-ink: #1f2a24;
+  --color-muted: #5d6a62;
+  --color-line: #dedcd2;
+  --color-leaf: #23613f;
+  --color-leaf-dark: #194a2f;
+  --color-leaf-soft: #e4efe7;
+  --color-sun: #8a5a00;
+  --color-sun-soft: #fbefd3;
+  --color-brick: #a3341f;
+  --color-brick-soft: #fae6e1;
+}
+
+@layer base {
+  body {
+    @apply bg-paper text-ink antialiased;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-leaf;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  dialog::backdrop {
+    background: rgb(31 42 36 / 0.45);
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-10 items-center justify-center rounded-lg border border-line bg-white px-4 text-sm font-medium hover:border-muted disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply border-leaf bg-leaf text-white hover:border-leaf-dark hover:bg-leaf-dark;
+  }
+  .btn-danger {
+    @apply text-brick;
+  }
+  .field {
+    @apply min-h-10 w-full rounded-lg border border-line bg-white px-3 py-2 text-base sm:text-sm;
+  }
+  .card {
+    @apply rounded-xl border border-line bg-white p-4;
+  }
+  .badge {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
+  }
+}
