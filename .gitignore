@@ -8,3 +8,11 @@ node_modules/
 *.tsbuildinfo
 next-env.d.ts
 .DS_Store
+
+# AI helper files that Convex and Next.js generate
+.agents/
+.claude/
+convex/_generated/ai/
+skills-lock.json
+AGENTS.md
+CLAUDE.md
